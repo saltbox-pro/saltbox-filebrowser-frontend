@@ -1546,10 +1546,10 @@
   resolved "https://registry.yarnpkg.com/@rtsao/scc/-/scc-1.1.0.tgz#927dd2fae9bc3361403ac2c7a00c32ddce9ad7e8"
   integrity sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==
 
-"@saltbox/saltbox-frontend-common@^0.8.6":
-  version "0.8.6"
-  resolved "https://dev.saltbox.pro/api/v4/projects/70/packages/npm/@saltbox/saltbox-frontend-common/-/@saltbox/saltbox-frontend-common-0.8.6.tgz#f6f285555428c3c52f45fbfc5a18d030a17499ec"
-  integrity sha1-9vKFVVQow8UvRfv8WhjQMKF0mew=
+"@saltbox/saltbox-frontend-common@^0.8.7":
+  version "0.8.7"
+  resolved "https://dev.saltbox.pro/api/v4/projects/70/packages/npm/@saltbox/saltbox-frontend-common/-/@saltbox/saltbox-frontend-common-0.8.7.tgz#324a9e974010af7f168a3780caafca71cc6ee0a7"
+  integrity sha1-Mkqel0AQr38WijeAyq/Kccxu4Kc=
   dependencies:
     "@material-symbols-svg/metadata" "^0.14.0"
     "@material-symbols/font-300" "^0.47.6"
