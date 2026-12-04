@@ -6,7 +6,7 @@
 # This file is a part of Salt.Box system.
 
 
-ARG SERVE_IMAGE=registry.saltbox.pro/saltbox/saltbox-compose/nginx:master
+ARG SERVE_IMAGE=registry.saltbox.pro/saltbox/saltbox-compose/nginx:dev
 
 FROM registry.altlinux.org/alt/alt:p11 AS builder
 
