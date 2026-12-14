@@ -60,7 +60,7 @@
     "@babel/plugin-proposal-decorators": "7.28.0",
     "@monaco-editor/react": "^4.7.0",
     "@saltbox/saltbox-frontend-common": "^0.8.7",
-    "@saltbox/saltbox-gateway-api-client": "0.3.0-d3c301a2a90cc9569087bba31fd36a02410fc34b",
+    "@saltbox/saltbox-gateway-api-client": "0.4.0-795d988355146e981c6359a5b8914b844a456046",
     "@tanstack/react-table": "^8.21.3",
     "antd": "5.29.3",
     "i18next": "25.5.0",
