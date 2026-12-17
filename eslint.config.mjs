@@ -2,6 +2,8 @@ import _import from "eslint-plugin-import";
 import { fixupPluginRules } from "@eslint/compat";
 import typescriptParser from "@typescript-eslint/parser";
 import typescriptPlugin from "@typescript-eslint/eslint-plugin";
+import testingLibrary from "eslint-plugin-testing-library";
+import jestDom from "eslint-plugin-jest-dom";
 import prettierPlugin from "eslint-plugin-prettier";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import prettierConfig from "eslint-config-prettier/flat";
@@ -75,5 +77,14 @@ export default [
 
       "prettier/prettier": "warn",
     },
+  },
+
+  {
+    files: ["**/*.test.{ts,tsx}"],
+    ...testingLibrary.configs["flat/react"],
+  },
+  {
+    files: ["**/*.test.{ts,tsx}"],
+    ...jestDom.configs["flat/recommended"],
   },
 ];
