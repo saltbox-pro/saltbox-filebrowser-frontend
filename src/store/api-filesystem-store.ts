@@ -17,7 +17,7 @@ import {
   type FileBrowserEntryKind,
   type FilesystemErrorCode,
 } from "saltbox-filesystem/helpers/filesystem-error";
-import { BulkDeleteResponse, FileInfo, SourceScope } from "saltbox-filesystem/shared/types";
+import type { BulkDeleteResponse, FileInfo, SourceScope } from "saltbox-filesystem/shared/types";
 
 import { appStore } from "./app-store";
 import { envStore } from "./env-store";
@@ -52,11 +52,11 @@ class ApiFilesystemStore {
   }
 
   @computed get env() {
-    return envStore?.services?.get(this.serviceName);
+    return envStore.services.get(this.serviceName);
   }
 
   private get basePath() {
-    return this.env?.api_base_path || "";
+    return this.env?.api_base_path ?? "";
   }
 
   private get authHeaders(): Record<string, string> {
@@ -74,8 +74,8 @@ class ApiFilesystemStore {
       headers: this.authHeaders,
     });
     if (!response.ok) throwResponseError(response);
-    const data = await response.json();
-    const scopes: RawSourceScope[] = data?.scopes || [];
+    const data = (await response.json()) as { scopes?: RawSourceScope[] | null } | null;
+    const scopes: RawSourceScope[] = data?.scopes ?? [];
     return scopes.map((scope) => ({
       name: scope.name,
       scope: scope.scope,
@@ -92,7 +92,7 @@ class ApiFilesystemStore {
       headers: this.authHeaders,
     });
     if (!response.ok) throwResponseError(response);
-    return response.json();
+    return (await response.json()) as FileInfo | undefined;
   }
 
   async createResource(
@@ -203,7 +203,7 @@ class ApiFilesystemStore {
     if (!response.ok) {
       throwResponseError(response);
     }
-    return response.json();
+    return (await response.json()) as BulkDeleteResponse;
   }
 
   buildDownloadUrl(source: string, file: string): string {
@@ -229,6 +229,8 @@ class ApiFilesystemStore {
     if (!this.basePath) {
       throw new FilesystemError("file-write-error");
     }
+    // || намеренно: пустой хвост пути (например, "dir/") даёт имя "file", а не пустую строку
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
     const fileName = filePath.split("/").pop() || "file";
     const blob = new Blob([content], { type: "text/plain" });
     const file = new File([blob], fileName, { type: "text/plain" });
@@ -295,6 +297,8 @@ class ApiFilesystemStore {
         throw new DOMException("Aborted", "AbortError");
       }
 
+      // || намеренно: пустой хвост пути (например, "dir/") даёт имя "download", а не пустую строку
+      // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
       const fileName = filePath.split("/").pop() || "download";
       await writeResponseToBrowserFile({
         response,

@@ -101,7 +101,9 @@ export const FileEditorModal = observer(
             <MutationErrorAlert
               error={saveError}
               fallback={t("errors.saveFileFailed")}
-              onClose={() => fileEditorStore.clearSaveError()}
+              onClose={() => {
+                fileEditorStore.clearSaveError();
+              }}
             />
           ) : undefined
         }
@@ -109,8 +111,16 @@ export const FileEditorModal = observer(
         canEdit={canEdit}
         isDirty={fileEditorStore.isDirty}
         isSaving={fileEditorStore.isSaving}
-        onEdit={readOnly ? undefined : () => fileEditorStore.enterEdit()}
-        onCancelEdit={() => fileEditorStore.cancelEdit()}
+        onEdit={
+          readOnly
+            ? undefined
+            : () => {
+                fileEditorStore.enterEdit();
+              }
+        }
+        onCancelEdit={() => {
+          fileEditorStore.cancelEdit();
+        }}
         onChange={handleChange}
         onSave={handleSave}
         onClose={onClose}

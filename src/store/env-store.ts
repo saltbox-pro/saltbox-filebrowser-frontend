@@ -1,13 +1,15 @@
-import { makeObservable, observable, ObservableMap } from "mobx";
+import { makeObservable, observable, type ObservableMap } from "mobx";
 
 export interface EnvInterface {
-  ws_server_url: string;
+  /** Хост отдаёт null, если у сервиса нет WebSocket-эндпоинта. */
+  ws_server_url?: string | null;
   api_base_path: string;
 }
 
 export class EnvStore {
   @observable isLoading: boolean;
-  @observable services: ObservableMap<string, EnvInterface>;
+  /** Discovery может прислать env: null (бэкенд: env: ServiceFrontendEnv | None). */
+  @observable services: ObservableMap<string, EnvInterface | null>;
   @observable error: Error | undefined;
 
   constructor() {

@@ -2,6 +2,11 @@ import {
   createSingleSpaErrorBoundary,
   createUserSettingsTransport,
   initUserSettings,
+  type DiscoveryService,
+  type HostAuthStore,
+  type HostLocaleStore,
+  type HostServiceEnv,
+  type PluginsStoreApi,
 } from "@saltbox/saltbox-frontend-common";
 import { autorun, runInAction } from "mobx";
 import React from "react";
@@ -23,12 +28,23 @@ const filesystemLifecycles = singleSpaReact({
   ReactDOMClient,
   rootComponent: Root,
   errorBoundary: createSingleSpaErrorBoundary("File Manager"),
-  domElementGetter: () => document.getElementById("app-container"),
+  domElementGetter: () => {
+    const container = document.getElementById("app-container");
+    if (!container) {
+      throw new Error("Container #app-container not found");
+    }
+    return container;
+  },
 });
 
 const plugins = {};
 
-const init = async (authStore, services, localeStore, pluginsStore) => {
+const init = async (
+  authStore: HostAuthStore,
+  services: DiscoveryService<HostServiceEnv | null>[],
+  localeStore: HostLocaleStore,
+  pluginsStore: PluginsStoreApi
+) => {
   appStore.init(authStore, pluginsStore);
   runInAction(() => {
     for (const service of services) {

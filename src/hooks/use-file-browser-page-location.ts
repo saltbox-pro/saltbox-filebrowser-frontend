@@ -6,7 +6,7 @@ import {
   type FileBrowserLocationQuery,
   type ShowFileBrowserErrorByCode,
 } from "@saltbox/saltbox-frontend-common";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 
 import { mountFileBrowserLocation } from "saltbox-filesystem/helpers/mount-file-browser-location";
@@ -73,9 +73,12 @@ export function useFileBrowserPageLocation({
   const onOpenFileRef = useRef(onOpenFile);
   const showErrorByCodeRef = useRef(showErrorByCode);
 
-  searchParamsRef.current = searchParams;
-  onOpenFileRef.current = onOpenFile;
-  showErrorByCodeRef.current = showErrorByCode;
+  // Обновляем ref в layout-эффекте: он выполняется раньше useEffect ниже, который читает searchParamsRef
+  useLayoutEffect(() => {
+    searchParamsRef.current = searchParams;
+    onOpenFileRef.current = onOpenFile;
+    showErrorByCodeRef.current = showErrorByCode;
+  }, [searchParams, onOpenFile, showErrorByCode]);
 
   const location = readFileBrowserLocationQuery(searchParams);
   const locationKey = toLocationKey(location);
@@ -106,7 +109,7 @@ export function useFileBrowserPageLocation({
           return;
         }
 
-        if (result.ok === false) {
+        if (!result.ok) {
           if (result.reason === "no-sources") {
             showErrorByCodeRef.current({ code: "no-sources" });
           } else if (result.reason === "unknown-source") {

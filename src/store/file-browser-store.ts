@@ -32,7 +32,7 @@ import {
   type FileBrowserEntryKind,
   type FilesystemErrorCode,
 } from "saltbox-filesystem/helpers/filesystem-error";
-import {
+import type {
   BulkDeleteFailedEntry,
   FileInfo,
   SelectedPaths,
@@ -63,13 +63,13 @@ export interface DownloadProgress extends FileBrowserDownloadItem {
 }
 
 class FileBrowserStore {
-  @observable currentPath: string = "/";
-  @observable currentSource: string = "";
+  @observable currentPath = "/";
+  @observable currentSource = "";
   @observable sources: SourceScope[] = [];
   @observable files: FileEntry[] = [];
   @observable selectedPaths: SelectedPaths = {};
-  @observable uploads: Map<string, UploadProgress> = new Map();
-  @observable downloads: Map<string, DownloadProgress> = new Map();
+  @observable uploads = new Map<string, UploadProgress>();
+  @observable downloads = new Map<string, DownloadProgress>();
   @observable uploadModalOpen = false;
   @observable private mutationCount = 0;
   @observable private pendingListingReloadCount = 0;
@@ -109,7 +109,7 @@ class FileBrowserStore {
       if (args == null) {
         return;
       }
-      this.enqueueListingLoad(() =>
+      void this.enqueueListingLoad(() =>
         this.directoryLoad.run(args[0], args[1]).catch(() => undefined)
       );
     };
@@ -297,10 +297,11 @@ class FileBrowserStore {
     const abortController = new AbortController();
     let wroteBytes = false;
 
-    const rejectWithListError = (
+    // Явный тип нужен, чтобы TypeScript учитывал never после вызова (иначе filePath "не присвоен")
+    const rejectWithListError: (
       errorCode: FilesystemErrorCode,
       targetDirectory: string
-    ): never => {
+    ) => never = (errorCode, targetDirectory) => {
       this.uploads.set(uploadId, {
         fileName: file.name,
         loaded: 0,
@@ -574,7 +575,7 @@ class FileBrowserStore {
   @action
   abandonDownloadClaim(downloadId: string): void {
     const download = this.downloads.get(downloadId);
-    if (download == null || download.status !== "queued") {
+    if (download?.status !== "queued") {
       return;
     }
     this.downloads.delete(downloadId);
@@ -688,7 +689,7 @@ class FileBrowserStore {
     pinnedLocation: { source: string; directoryPath: string }
   ): Promise<void> {
     const claimed = this.downloads.get(downloadId);
-    if (claimed == null || claimed.status !== "queued") {
+    if (claimed?.status !== "queued") {
       await abortBrowserFileDownloadTarget(browserFileTarget);
       this.finalizeUnstartedDownload(downloadId);
       return;

@@ -87,7 +87,7 @@ export const FileBrowserPage = observer(() => {
     }
     setEditorModalOpen(false);
     fileEditorStore.reset();
-    fileBrowserStore.loadDirectory(undefined, path);
+    void fileBrowserStore.loadDirectory(undefined, path);
   }, []);
 
   const handleReload = useCallback((): Promise<void> => {
@@ -104,7 +104,7 @@ export const FileBrowserPage = observer(() => {
     }
     setEditorModalOpen(false);
     fileEditorStore.reset();
-    fileBrowserStore.loadDirectory(source, "/");
+    void fileBrowserStore.loadDirectory(source, "/");
   }, []);
 
   const handleFileOpen = useCallback((name: string) => {
@@ -142,7 +142,7 @@ export const FileBrowserPage = observer(() => {
         directoryPath: fileBrowserStore.currentPath,
       };
       const claim = fileBrowserStore.claimDownload(name, pinnedLocation);
-      if (claim.ok === false) {
+      if (!claim.ok) {
         showLocalError(resolveErrorText(claim.error));
         return;
       }
@@ -161,13 +161,15 @@ export const FileBrowserPage = observer(() => {
 
       const claimed = fileBrowserStore.downloads.get(claim.downloadId);
       if (claimed == null || claimed.status === "error" || claim.abortController.signal.aborted) {
-        abortBrowserFileDownloadTarget(browserFileTarget);
+        void abortBrowserFileDownloadTarget(browserFileTarget);
         fileBrowserStore.finalizeUnstartedDownload(claim.downloadId);
         return;
       }
 
+      // Состояние сторов может измениться во время await диалога сохранения, TypeScript этого не видит
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       if (fileBrowserStore.isBusy || fileEditorStore.isSaving) {
-        abortBrowserFileDownloadTarget(browserFileTarget);
+        void abortBrowserFileDownloadTarget(browserFileTarget);
         fileBrowserStore.abandonDownloadClaim(claim.downloadId);
         showLocalError(resolveErrorText("operation-busy"));
         return;
@@ -296,14 +298,14 @@ export const FileBrowserPage = observer(() => {
       } catch (error: unknown) {
         if (isAbortError(error)) {
           if (fileBrowserStore.hasPendingListingReload) {
-            reloadListing();
+            void reloadListing();
           }
           return;
         }
         const code = resolveFilesystemErrorCode(error, "upload-chunk");
         if (code === "upload-cancelled") {
           if (fileBrowserStore.hasPendingListingReload) {
-            reloadListing();
+            void reloadListing();
           }
           return;
         }
@@ -317,13 +319,13 @@ export const FileBrowserPage = observer(() => {
           showLocalError(resolveErrorText(code));
         }
         if (fileBrowserStore.hasPendingListingReload) {
-          reloadListing();
+          void reloadListing();
         }
         return;
       }
 
       dismissFileBrowserToast(messageApi);
-      reloadListing();
+      void reloadListing();
     },
     [messageApi, reloadListing, resolveErrorText, showLocalError]
   );
@@ -386,7 +388,9 @@ export const FileBrowserPage = observer(() => {
               onRename={handleRename}
               onCreateFolder={handleCreateFolder}
               onCreateFile={handleCreateFile}
-              onUploadClick={() => setUploadModalOpen(true)}
+              onUploadClick={() => {
+                setUploadModalOpen(true);
+              }}
               onReload={handleReload}
             />
           </ErrorZone>
@@ -399,8 +403,12 @@ export const FileBrowserPage = observer(() => {
         onClose={closeUploadModal}
         onUpload={handleUpload}
         uploads={fileBrowserStore.uploads}
-        onCancelUpload={(id) => fileBrowserStore.cancelUpload(id)}
-        onClearFinished={() => fileBrowserStore.clearFinishedUploads()}
+        onCancelUpload={(id) => {
+          fileBrowserStore.cancelUpload(id);
+        }}
+        onClearFinished={() => {
+          fileBrowserStore.clearFinishedUploads();
+        }}
         formatError={(code) => formatLocalFilesystemError(t, code)}
       />
 

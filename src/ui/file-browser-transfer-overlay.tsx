@@ -22,8 +22,12 @@ const FileBrowserFileTransferNoticePublisher = observer(
     useFileBrowserTransferNotification({
       open: fileBrowserStore.uploadModalOpen,
       transfers: fileBrowserStore.uploads,
-      onCancelTransfer: (id) => fileBrowserStore.cancelUpload(id),
-      onClearFinished: () => fileBrowserStore.clearFinishedUploads(),
+      onCancelTransfer: (id) => {
+        fileBrowserStore.cancelUpload(id);
+      },
+      onClearFinished: () => {
+        fileBrowserStore.clearFinishedUploads();
+      },
       formatError: (code) => formatLocalFilesystemError(t, code),
       noticeKey: "file-browser-page-upload",
       title: uploadLabels.title,
@@ -40,8 +44,12 @@ const FileBrowserDownloadNoticePublisher = observer(function FileBrowserDownload
   useFileBrowserTransferNotification({
     open: false,
     transfers: fileBrowserStore.downloads,
-    onCancelTransfer: (id) => fileBrowserStore.cancelDownload(id),
-    onClearFinished: () => fileBrowserStore.clearFinishedDownloads(),
+    onCancelTransfer: (id) => {
+      fileBrowserStore.cancelDownload(id);
+    },
+    onClearFinished: () => {
+      fileBrowserStore.clearFinishedDownloads();
+    },
     formatError: (code) => formatLocalFilesystemError(t, code),
     noticeKey: "file-browser-page-download",
     title: downloadLabels.title,

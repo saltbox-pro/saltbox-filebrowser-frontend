@@ -11,13 +11,13 @@ import { apiFilesystemStore } from "./api-filesystem-store";
 export type FileEditorMode = "view" | "edit";
 
 class FileEditorStore {
-  @observable source: string = "";
-  @observable filePath: string = "";
-  @observable fileName: string = "";
+  @observable source = "";
+  @observable filePath = "";
+  @observable fileName = "";
   @observable mode: FileEditorMode = "view";
-  @observable originalContent: string = "";
-  @observable currentContent: string = "";
-  @observable isSaving: boolean = false;
+  @observable originalContent = "";
+  @observable currentContent = "";
+  @observable isSaving = false;
   @observable saveError: AppError | null = null;
   readonly fileLoad: Loader<[string, string], string>;
 
@@ -63,7 +63,7 @@ class FileEditorStore {
 
     this.source = source;
     this.filePath = filePath;
-    this.fileName = filePath.split("/").pop() || "";
+    this.fileName = filePath.split("/").pop() ?? "";
     this.mode = "view";
     this.isSaving = false;
     this.saveError = null;

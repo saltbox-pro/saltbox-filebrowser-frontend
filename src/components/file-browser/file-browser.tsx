@@ -97,7 +97,7 @@ export function FileBrowser({
   const interactionLocked = disabled || isLoading;
 
   const selectedItems = useMemo(
-    () => items.filter((item) => selectedPaths[item.id] === true),
+    () => items.filter((item) => selectedPaths[item.id]),
     [items, selectedPaths]
   );
 
@@ -111,12 +111,26 @@ export function FileBrowser({
     <FileBrowserActionsPanel
       disabled={interactionLocked}
       downloadDisabled={interactionLocked}
-      onDownload={(item) => onDownload(item.name)}
+      onDownload={(item) => {
+        onDownload(item.name);
+      }}
       isDownloadDisabled={isDownloadDisabled}
       canRename={readOnly ? undefined : canRename}
       canDelete={readOnly ? undefined : canDelete}
-      onRename={readOnly ? undefined : (item, newName) => onRename(item.name, newName, item.kind)}
-      onDelete={readOnly ? undefined : (item) => onDelete(item.name, item.kind)}
+      onRename={
+        readOnly
+          ? undefined
+          : (item, newName) => {
+              onRename(item.name, newName, item.kind);
+            }
+      }
+      onDelete={
+        readOnly
+          ? undefined
+          : (item) => {
+              onDelete(item.name, item.kind);
+            }
+      }
       selectedItems={readOnly ? undefined : selectedItems}
       onDeleteSelected={readOnly ? undefined : onDeleteSelected}
       onCreateFolder={readOnly ? undefined : onCreateFolder}

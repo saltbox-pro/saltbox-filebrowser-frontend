@@ -12,7 +12,7 @@ class ApiGatewayStore {
       return undefined;
     }
     return new Configuration({
-      basePath: this.env?.api_base_path,
+      basePath: this.env.api_base_path,
       headers: {
         Authorization: `Bearer ${appStore.authStore.user.access_token}`,
       },
@@ -26,7 +26,7 @@ class ApiGatewayStore {
   }
 
   @computed get env() {
-    return envStore?.services?.get(this.serviceName);
+    return envStore.services.get(this.serviceName);
   }
 
   @computed get userSettingsApi() {
